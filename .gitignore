@@ -1,0 +1,7 @@
+.claude/settings.local.json
+.superpowers/
+tmp/
+.env.local
+node_modules/
+.next/
+.vercel
