@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공학용 계산기</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .calculator {
+      background: #16213e;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      width: 380px;
+    }
+
+    .display {
+      background: #0f3460;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      text-align: right;
+    }
+
+    .display .expression {
+      color: #a0aec0;
+      font-size: 14px;
+      min-height: 20px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .display .result {
+      color: #e2e8f0;
+      font-size: 36px;
+      font-weight: 300;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 16px 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      color: #e2e8f0;
+    }
+
+    button:active { transform: scale(0.93); }
+
+    .btn-fn   { background: #1a3a5c; }
+    .btn-fn:hover { background: #1e4976; }
+
+    .btn-op   { background: #e94560; color: white; }
+    .btn-op:hover { background: #ff5775; }
+
+    .btn-num  { background: #0f3460; }
+    .btn-num:hover { background: #1a4a80; }
+
+    .btn-eq   { background: #533483; }
+    .btn-eq:hover { background: #6a42a8; }
+
+    .btn-clear { background: #c0392b; }
+    .btn-clear:hover { background: #e74c3c; }
+
+    .btn-wide { grid-column: span 2; }
+
+    .mode-toggle {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-toggle button {
+      flex: 1;
+      padding: 8px;
+      font-size: 13px;
+      border-radius: 8px;
+      background: #0f3460;
+    }
+
+    .mode-toggle button.active {
+      background: #533483;
+    }
+  </style>
+</head>
+<body>
+<div class="calculator">
+  <div class="display">
+    <div class="expression" id="expression"></div>
+    <div class="result" id="result">0</div>
+  </div>
+
+  <div class="mode-toggle">
+    <button id="modeDeg" class="active" onclick="setMode('deg')">DEG</button>
+    <button id="modeRad" onclick="setMode('rad')">RAD</button>
+  </div>
+
+  <div class="buttons">
+    <!-- Row 1 -->
+    <button class="btn-fn" onclick="inputFn('sin(')">sin</button>
+    <button class="btn-fn" onclick="inputFn('cos(')">cos</button>
+    <button class="btn-fn" onclick="inputFn('tan(')">tan</button>
+    <button class="btn-fn" onclick="inputFn('log(')">log</button>
+    <button class="btn-fn" onclick="inputFn('ln(')">ln</button>
+
+    <!-- Row 2 -->
+    <button class="btn-fn" onclick="inputFn('sqrt(')">√</button>
+    <button class="btn-fn" onclick="inputFn('pow2(')">x²</button>
+    <button class="btn-fn" onclick="inputFn('^(')">xⁿ</button>
+    <button class="btn-fn" onclick="inputFn('(')">( </button>
+    <button class="btn-fn" onclick="inputFn(')')"> )</button>
+
+    <!-- Row 3 -->
+    <button class="btn-fn" onclick="inputFn('pi')">π</button>
+    <button class="btn-fn" onclick="inputFn('e')">e</button>
+    <button class="btn-fn" onclick="inputFn('abs(')">|x|</button>
+    <button class="btn-fn" onclick="inputFn('1/(')">1/x</button>
+    <button class="btn-fn" onclick="inputFn('%')">%</button>
+
+    <!-- Row 4 -->
+    <button class="btn-clear" onclick="clearAll()">AC</button>
+    <button class="btn-fn" onclick="deleteLast()">⌫</button>
+    <button class="btn-fn" onclick="toggleSign()">±</button>
+    <button class="btn-op" onclick="inputOp('/')">÷</button>
+    <button class="btn-op" onclick="inputOp('*')">×</button>
+
+    <!-- Row 5 -->
+    <button class="btn-num" onclick="inputNum('7')">7</button>
+    <button class="btn-num" onclick="inputNum('8')">8</button>
+    <button class="btn-num" onclick="inputNum('9')">9</button>
+    <button class="btn-op" onclick="inputOp('-')">−</button>
+    <button class="btn-op btn-eq" style="grid-row: span 2; padding: 0;" onclick="calculate()" id="eqBtn">=</button>
+
+    <!-- Row 6 -->
+    <button class="btn-num" onclick="inputNum('4')">4</button>
+    <button class="btn-num" onclick="inputNum('5')">5</button>
+    <button class="btn-num" onclick="inputNum('6')">6</button>
+    <button class="btn-op" onclick="inputOp('+')">+</button>
+
+    <!-- Row 7 -->
+    <button class="btn-num" onclick="inputNum('1')">1</button>
+    <button class="btn-num" onclick="inputNum('2')">2</button>
+    <button class="btn-num" onclick="inputNum('3')">3</button>
+    <button class="btn-fn" onclick="inputNum('.')">.</button>
+
+    <!-- Row 8 -->
+    <button class="btn-num btn-wide" onclick="inputNum('0')">0</button>
+    <button class="btn-fn" onclick="inputFn('EE')">EE</button>
+    <button class="btn-fn" onclick="inputFn('!')">n!</button>
+  </div>
+</div>
+
+<script>
+  let expr = '';
+  let mode = 'deg';
+  let justCalc = false;
+
+  const display = document.getElementById('result');
+  const exprDisplay = document.getElementById('expression');
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('modeDeg').classList.toggle('active', m === 'deg');
+    document.getElementById('modeRad').classList.toggle('active', m === 'rad');
+  }
+
+  function updateDisplay() {
+    display.textContent = expr || '0';
+    exprDisplay.textContent = '';
+  }
+
+  function inputNum(n) {
+    if (justCalc && /[\d.]/.test(n)) { expr = ''; }
+    justCalc = false;
+    expr += n;
+    updateDisplay();
+  }
+
+  function inputOp(op) {
+    justCalc = false;
+    if (expr && /[\+\-\*\/]$/.test(expr)) {
+      expr = expr.slice(0, -1);
+    }
+    expr += op;
+    updateDisplay();
+  }
+
+  function inputFn(fn) {
+    justCalc = false;
+    if (fn === 'pi') { expr += 'Math.PI'; }
+    else if (fn === 'e') { expr += 'Math.E'; }
+    else if (fn === 'EE') { expr += 'e'; }
+    else { expr += fn; }
+    updateDisplay();
+  }
+
+  function deleteLast() {
+    justCalc = false;
+    expr = expr.slice(0, -1);
+    updateDisplay();
+  }
+
+  function clearAll() {
+    expr = '';
+    justCalc = false;
+    display.textContent = '0';
+    exprDisplay.textContent = '';
+  }
+
+  function toggleSign() {
+    if (!expr) return;
+    expr = `-(${expr})`;
+    updateDisplay();
+  }
+
+  function factorial(n) {
+    n = Math.floor(n);
+    if (n < 0) return NaN;
+    if (n === 0 || n === 1) return 1;
+    let r = 1;
+    for (let i = 2; i <= n; i++) r *= i;
+    return r;
+  }
+
+  function calculate() {
+    if (!expr) return;
+    try {
+      let e = expr;
+
+      // Replace custom functions
+      e = e.replace(/sin\(/g, mode === 'deg' ? '___sin(' : 'Math.sin(');
+      e = e.replace(/cos\(/g, mode === 'deg' ? '___cos(' : 'Math.cos(');
+      e = e.replace(/tan\(/g, mode === 'deg' ? '___tan(' : 'Math.tan(');
+      e = e.replace(/sqrt\(/g, 'Math.sqrt(');
+      e = e.replace(/log\(/g, 'Math.log10(');
+      e = e.replace(/ln\(/g, 'Math.log(');
+      e = e.replace(/abs\(/g, 'Math.abs(');
+      e = e.replace(/pow2\(([^)]+)\)/g, 'Math.pow($1,2)');
+      e = e.replace(/\^\(/g, ',');
+      e = e.replace(/(\d+(?:\.\d+)?)\s*!\s*/g, (_, n) => factorial(parseFloat(n)));
+      e = e.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+      e = e.replace(/1\/\(/g, '1/(');
+
+      const toRad = Math.PI / 180;
+      const ___sin = (x) => Math.sin(x * toRad);
+      const ___cos = (x) => Math.cos(x * toRad);
+      const ___tan = (x) => Math.tan(x * toRad);
+
+      const result = eval(e);
+
+      exprDisplay.textContent = expr + ' =';
+      const formatted = Number.isInteger(result)
+        ? result.toString()
+        : parseFloat(result.toFixed(10)).toString();
+      display.textContent = formatted;
+      expr = formatted;
+      justCalc = true;
+    } catch {
+      display.textContent = '오류';
+      exprDisplay.textContent = expr;
+      expr = '';
+      justCalc = false;
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '9') inputNum(e.key);
+    else if (e.key === '.') inputNum('.');
+    else if (e.key === '+') inputOp('+');
+    else if (e.key === '-') inputOp('-');
+    else if (e.key === '*') inputOp('*');
+    else if (e.key === '/') { e.preventDefault(); inputOp('/'); }
+    else if (e.key === 'Enter' || e.key === '=') calculate();
+    else if (e.key === 'Backspace') deleteLast();
+    else if (e.key === 'Escape') clearAll();
+    else if (e.key === '(') inputFn('(');
+    else if (e.key === ')') inputFn(')');
+  });
+</script>
+</body>
+</html>
