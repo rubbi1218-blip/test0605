@@ -1,65 +1,115 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+
+const EXAMPLES = ['포기하지 마라', '오늘이 시작이다', '두려움을 이겨라', '성공의 습관'];
+
+export default function HomePage() {
+  const router = useRouter();
+  const [topic, setTopic] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!topic.trim()) {
+      setError('주제를 입력해주세요');
+      return;
+    }
+    setLoading(true);
+    setError('');
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? '오류가 발생했습니다');
+      router.push(`/result/${data.jobId}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '오류가 발생했습니다');
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="min-h-screen flex flex-col items-center justify-center px-6"
+      style={{ backgroundColor: '#0a0a0a' }}>
+      <p style={{ color: '#FFD700', fontSize: 11, letterSpacing: 6, marginBottom: 8, opacity: 0.7 }}>
+        MOTIVATION AI
+      </p>
+      <h1 style={{ color: 'white', fontSize: 28, fontWeight: 900, letterSpacing: 2, margin: '0 0 8px' }}>
+        동기부여 영상 생성기
+      </h1>
+      <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: 13, marginBottom: 36 }}>
+        주제를 입력하면 AI가 55초 쇼츠 영상을 만들어드립니다
+      </p>
+
+      <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: 480 }}>
+        <input
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          placeholder="주제를 입력하세요 (예: 실패를 두려워하지 마라)"
+          style={{
+            width: '100%',
+            background: 'rgba(255,255,255,0.07)',
+            border: '1px solid rgba(255,215,0,0.3)',
+            color: 'white',
+            borderRadius: 8,
+            padding: '14px 16px',
+            fontSize: 14,
+            marginBottom: 12,
+          }}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {error && (
+          <p style={{ color: '#ff6b6b', fontSize: 12, marginBottom: 12 }}>{error}</p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          style={{
+            width: '100%',
+            background: loading ? 'rgba(255,215,0,0.5)' : '#FFD700',
+            color: '#000',
+            fontWeight: 900,
+            fontSize: 15,
+            letterSpacing: 2,
+            textTransform: 'uppercase',
+            border: 'none',
+            borderRadius: 8,
+            padding: 14,
+            cursor: loading ? 'not-allowed' : 'pointer',
+          }}
+        >
+          {loading ? '생성 요청 중...' : '영상 생성하기 →'}
+        </button>
+      </form>
+
+      <div style={{ display: 'flex', gap: 8, marginTop: 20, flexWrap: 'wrap', justifyContent: 'center' }}>
+        {EXAMPLES.map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTopic(t)}
+            style={{
+              background: 'rgba(255,215,0,0.1)',
+              border: '1px solid rgba(255,215,0,0.25)',
+              color: 'rgba(255,215,0,0.7)',
+              padding: '4px 12px',
+              borderRadius: 20,
+              fontSize: 11,
+              cursor: 'pointer',
+            }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            {t}
+          </button>
+        ))}
+      </div>
+    </main>
   );
 }
